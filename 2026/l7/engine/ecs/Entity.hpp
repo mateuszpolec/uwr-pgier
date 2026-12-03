@@ -17,7 +17,7 @@ namespace engine::ecs
 			void Destroy();
 
 			template<typename T, typename... Args>
-			[[nodiscard]] T& AddComponent(Args&&... _args)
+			T& AddComponent(Args&&... _args)
 			{
 				return m_EntityManager.AddComponent<T>(m_EntityId, std::forward<Args>(_args)...);
 			}

@@ -15,7 +15,7 @@ namespace engine::assets
 
 		for (const auto& entry : std::filesystem::directory_iterator(_path))
 		{
-			if (STileset::IsTilesetFile(_path))
+			if (!STileset::IsTilesetFile(entry))
 			{
 				continue;
 			}

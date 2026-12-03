@@ -21,6 +21,7 @@
 #include "engine/ecs/systems/RenderSystem.hpp"
 #include "engine/ecs/systems/AnimationSystem.hpp"
 #include "engine/ecs/systems/PhysicsSystem.hpp"
+#include "engine/ecs/systems/SpawnerSystem.hpp"
 
 #include "engine/ecs/components/Component_Transform.hpp"
 #include "engine/ecs/components/Component_Renderable.hpp"
@@ -28,6 +29,7 @@
 #include "engine/ecs/components/Component_Direction.hpp"
 #include "engine/ecs/components/Component_RigidBody.hpp"
 #include "engine/ecs/components/Component_Collider.hpp"
+#include "engine/ecs/components/Component_Spawner.hpp"
 
 namespace engine::game
 {
@@ -41,7 +43,7 @@ namespace engine::game
 
     m_Window.create(sf::VideoMode({ 800, 600 }), "Game Window");
 
-    m_EventDispatcher = std::make_unique<engine::events::CEventDispatcher>(m_FrameTime);
+    m_EventDispatcher = std::make_shared<engine::events::CEventDispatcher>(m_FrameTime);
 
     m_WindowCloseEventHandle = m_EventDispatcher->Subscribe<engine::events::SWindowClosedEvent>([this](const engine::events::SWindowClosedEvent& _event)
       {
@@ -331,6 +333,7 @@ namespace engine::game
     m_SystemManager->AddSystem<engine::ecs::systems::CRenderSystem>();
 		m_SystemManager->AddSystem<engine::ecs::systems::CAnimationSystem>();
 		m_SystemManager->AddSystem<engine::ecs::systems::CPhysicsSystem>();
+		m_SystemManager->AddSystem<engine::ecs::systems::CSpawnerSystem>();
 
 		m_PrefabManager = std::make_unique<engine::ecs::CPrefabManager>();
 		m_PrefabManager->RegisterComponent<engine::ecs::components::SCoTransform>();
@@ -339,11 +342,12 @@ namespace engine::game
 		m_PrefabManager->RegisterComponent<engine::ecs::components::SCoDirection>();
 		m_PrefabManager->RegisterComponent<engine::ecs::components::SCoRigidBody>();
 		m_PrefabManager->RegisterComponent<engine::ecs::components::SCoCollider>();
+    m_PrefabManager->RegisterComponent<engine::ecs::components::SCoSpawner>();
 		m_PrefabManager->LoadDirectory(engine::filesystem::Assets() / "prefabs");
   }
 
   void CGame::InitializePlayer()
   {
-    m_Player = std::make_unique<player::CPlayer>(m_PrefabManager->Instantiate(*m_EntityManager, "player", "big"));
+    m_Player = std::make_unique<player::CPlayer>(m_PrefabManager->Instantiate(*m_EntityManager, "player", "default"));
   }
 }

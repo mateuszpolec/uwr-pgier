@@ -1,0 +1,7 @@
+{
+    "Components":
+    {
+        "Transform": {},
+        "Spawner": { "Prefab": "doggo", "Preset": "", "SpawnCount": 1 }
+    }
+}

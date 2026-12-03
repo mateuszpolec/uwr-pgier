@@ -101,7 +101,7 @@ namespace engine::game
     engine::core::SFrameTime m_FrameTime;
 		EGameState m_GameState = EGameState::Initializing;
 
-    std::unique_ptr<engine::events::CEventDispatcher> m_EventDispatcher;
+    std::shared_ptr<engine::events::CEventDispatcher> m_EventDispatcher;
 		std::unique_ptr<engine::assets::CAssetsManager> m_AssetsManager;
 		std::unique_ptr<engine::core::CJobSystem> m_JobSystem;
 		std::unique_ptr<engine::ecs::CEntityManager> m_EntityManager;

@@ -9,6 +9,7 @@
 #include "engine/filesystem/Paths.hpp"
 #include "engine/game/Game.hpp"
 #include "engine/ecs/components/Component_Renderable.hpp"
+#include "engine/ecs/components/Component_SpawnedBy.hpp"
 
 namespace engine::level
 {
@@ -68,6 +69,8 @@ namespace engine::level
 			{
 				chunk->Despawn();
 			}
+
+			DestroySpawnedEntities();
 			m_Chunks.clear();
 			m_PendingLoads.clear();
 			m_Info.reset();
@@ -129,6 +132,7 @@ namespace engine::level
 		{
 			chunk->Despawn();
 		}
+		DestroySpawnedEntities();
 
 		m_Chunks.clear();
 		m_PendingLoads.clear();
@@ -635,6 +639,16 @@ namespace engine::level
 		m_Chunks.erase(it);
 	}
 
+	bool CLevelManager::IsChunkLoaded(const SChunkCoordinates& _coord) const
+	{
+		return m_Chunks.contains(_coord);
+	}
+
+	bool CLevelManager::IsChunkPendingLoad(const SChunkCoordinates& _coord) const
+	{
+		return m_PendingLoads.contains(_coord);
+	}
+
 	bool CLevelManager::IsLayerVisible(size_t _layer_index) const
 	{
 		return _layer_index < m_LayerVisibility.size() ? m_LayerVisibility[_layer_index] : true;
@@ -830,5 +844,22 @@ namespace engine::level
 					_renderable.LayerIndex = -1;
 				}
 			});
+	}
+
+	void CLevelManager::DestroySpawnedEntities()
+	{
+		engine::ecs::CEntityManager& entity_manager = engine::game::CGame::Get().GetEntityManager();
+
+		std::vector<engine::ecs::entity_id_t> to_destroy;
+		entity_manager.ForEach<engine::ecs::components::SCoSpawnedBy>(
+			[&to_destroy](engine::ecs::entity_id_t _id, const engine::ecs::components::SCoSpawnedBy&)
+			{
+				to_destroy.push_back(_id);
+			});
+
+		for (const engine::ecs::entity_id_t id : to_destroy)
+		{
+			entity_manager.DestroyEntity(id);
+		}
 	}
 }

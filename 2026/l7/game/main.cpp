@@ -8,5 +8,6 @@ int main()
     game.Initialize();
     game.Run();
     game.Shutdown();
+    game.Destroy();
     return 0;
 }

@@ -26,7 +26,7 @@ namespace engine::editor::notifications
 
 		ImGui::SetNextWindowPos(m_Position);
 
-		if (ImGui::Begin("Error Notification", &m_Active, DEFAULT_FLAGS))
+		if (ImGui::Begin("Info Notification", &m_Active, DEFAULT_FLAGS))
 		{
 			ImGui::BringWindowToDisplayFront(ImGui::GetCurrentWindow());
 			ImGui::TextUnformatted(m_Message.c_str());

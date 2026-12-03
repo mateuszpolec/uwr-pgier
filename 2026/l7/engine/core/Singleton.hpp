@@ -7,10 +7,7 @@ namespace engine::core
   {
   public:
 
-    ~Singleton()
-    {
-      Destroy();
-    }
+    ~Singleton() = default;
 
     static void Destroy()
     {

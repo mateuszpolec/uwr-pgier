@@ -53,7 +53,7 @@ namespace engine::level
 		[[nodiscard]] int CountTiles() const;
 		[[nodiscard]] int CountColliders() const;
 	};
-	NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(SLayerData, Name, Type, Visible, Tilesets, Tiles, CollisionRects)
+	NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(SLayerData, Name, Type, Visible, Tilesets, Prefabs, Tiles, CollisionRects)
 
 ///////////////////////////////////////////////////////////////////////////////////////
 	struct SChunkData

@@ -29,7 +29,7 @@ namespace engine::camera
 		float Smoothing = 10.f;
 		sf::Vector2f Offset{ 0.f, 0.f };
 		bool SnapOnActivate = false;
-		float DefaultZoom = 1.f;
+		float DefaultZoom = 2.5f;
 
 	private:
 

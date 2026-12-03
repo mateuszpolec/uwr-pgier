@@ -32,7 +32,7 @@ namespace engine::camera
 	struct SCameraState
 	{
 		sf::Vector2f Center{ 0.f, 0.f };
-		float Zoom = 1.f;
+		float Zoom = 2.5f;
 	};
 
 	///////////////////////////////////////////////////////////////////////////////////////

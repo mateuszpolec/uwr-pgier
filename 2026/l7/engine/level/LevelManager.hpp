@@ -79,6 +79,8 @@ namespace engine::level
 		[[nodiscard]] const std::unordered_map<SChunkCoordinates, std::unique_ptr<CChunk>, SChunkCoordinatesHash>& GetChunks() const { return m_Chunks; }
 		[[nodiscard]] const SLevelInfo& GetInfo() const { return *m_Info; }
 		[[nodiscard]] size_t GetPendingLoadsCount() const { return m_PendingLoads.size(); }
+		[[nodiscard]] bool IsChunkLoaded(const SChunkCoordinates& _coord) const;
+		[[nodiscard]] bool IsChunkPendingLoad(const SChunkCoordinates& _coord) const;
 
 		[[nodiscard]] bool IsLayerVisible(size_t _layer_index) const;
 		void SetLayerVisible(size_t _layer_index, bool _visible);
@@ -94,6 +96,7 @@ namespace engine::level
 		[[nodiscard]] static std::filesystem::path GetChunkFilePath(const std::string& _level_name, const SChunkCoordinates& _coord);
 
 		static void ResetEntityLayers();
+		static void DestroySpawnedEntities();
 
 	public:
 

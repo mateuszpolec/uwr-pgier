@@ -16,6 +16,7 @@ namespace engine::ecs
 		Physics,
 		Render,
 		Animation,
+		Spawner,
 		Unknown,
 	};
 
