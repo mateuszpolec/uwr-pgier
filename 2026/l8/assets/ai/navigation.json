@@ -1,0 +1,3 @@
+{
+  "AreaCosts": { "Default": 1.0, "Road": 0.5, "Mud": 3.0, "Blocked": -1.0 }
+}

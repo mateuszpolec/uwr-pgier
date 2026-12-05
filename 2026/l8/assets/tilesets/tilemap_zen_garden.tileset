@@ -1,0 +1,17 @@
+{
+    "Columns": 56,
+    "Margin": [
+        0,
+        0
+    ],
+    "Rows": 16,
+    "Spacing": [
+        0,
+        0
+    ],
+    "TexturePath": "textures\\tilemap_zen_garden.png",
+    "TileSize": [
+        32,
+        32
+    ]
+}

@@ -1,0 +1,26 @@
+{
+  "Type": "Selector",
+  "Children": [
+    {
+      "Type": "Sequence",
+      "Children": [
+        {
+          "Type": "FindNearest",
+          "Tag": "Player",
+          "Relation": "Friendly",
+          "Radius": 2000.0,
+          "Key": "Leader"
+        },
+        {
+          "Type": "MoveTo",
+          "Key": "Leader",
+          "AcceptanceRadius": 48.0
+        }
+      ]
+    },
+    {
+      "Type": "Wait",
+      "Duration": 0.5
+    }
+  ]
+}

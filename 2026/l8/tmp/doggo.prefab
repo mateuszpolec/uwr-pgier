@@ -1,0 +1,42 @@
+{
+    "Components": 
+    {
+        "Transform": {},
+        "Renderable": { "Layer": "Objects" },
+        "Direction": { "Direction": "Down" },
+        "Animatable": 
+        {
+            "Animation": "doggo_move",
+            "Sequence": "dog_idle_down",
+            "Speed": 1.0,
+            "AutoPlay": true
+        },
+        "RigidBody": 
+        { 
+            "Type": "Dynamic", 
+            "Mass": 1.0, 
+            "Restitution": 0.0, 
+            "Friction": 0.2 
+        },
+        "Collider": 
+        { 
+            "Shape": 
+            { 
+                "Type": "AABB", 
+                "Size": [32, 32]
+            },
+            "Offset": [0, 0],
+            "Layer": "Objects"
+        },
+        "Tags": { "Values": [ "Companion" ] },
+        "Relation": { "Player": "Friendly" },
+        "AiAgent": { "BehaviorTree": "companion_follow" },
+        "AiMovement": 
+        { 
+            "Speed": 140.0, 
+            "Layer": "Objects",
+            "BlockingLayers": [ "Objects" ]
+        },
+        "Perception": { "SightRadius": 200.0, "SightAngle": 360.0 }
+    }
+}
