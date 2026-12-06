@@ -5,6 +5,7 @@
 #include "engine/core/Logger.hpp"
 #include "engine/filesystem/JsonSerialization.hpp"
 #include "engine/filesystem/Paths.hpp"
+#include "engine/ai/BehaviorTreeNodes.hpp"
 
 namespace engine::ai
 {
@@ -51,6 +52,29 @@ namespace engine::ai
 		{
 			Child->Abort(_ctx);
 		}
+	}
+
+	void CBtFactory::RegisterBuiltInNodes()
+	{
+		Register<nodes::CSequence>("Sequence");
+		Register<nodes::CSelector>("Selector");
+
+		Register<nodes::CInverter>("Inverter");
+		Register<nodes::CForceSuccess>("ForceSuccess");
+		Register<nodes::CLoop>("Loop");
+		Register<nodes::CCooldown>("Cooldown");
+		Register<nodes::CCheckBlackboard>("CheckBlackboard");
+		Register<nodes::CSubTree>("SubTree");
+		Register<nodes::CCheckDistance>("CheckDistance");
+
+		Register<nodes::CWait>("Wait");
+		Register<nodes::CSetBlackboard>("SetBlackboard");
+		Register<nodes::CClearBlackboard>("ClearBlackboard");
+		Register<nodes::CMoveTo>("MoveTo");
+		Register<nodes::CWander>("Wander");
+		Register<nodes::CPatrol>("Patrol");
+		Register<nodes::CStopMovement>("StopMovement");
+		Register<nodes::CFindNearest>("FindNearest");
 	}
 
 	void CBtFactory::LoadDirectory(const std::filesystem::path& _path)

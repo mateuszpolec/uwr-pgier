@@ -40,7 +40,7 @@
                 }
             }
         },
-        "AiMovement": { "Speed": 90.0 },
+        "AiMovement": { "Speed": 140.0 },
         "Perception": { "SightRadius": 200.0, "SightAngle": 360.0 }
     }
 }

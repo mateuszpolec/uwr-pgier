@@ -3,31 +3,6 @@
 #include "engine/ecs/systems/AiSystem.hpp"
 #include "engine/ecs/EcsTypes.hpp"
 
-namespace engine::ai
-{
-	void CBtFactory::RegisterBuiltInNodes()
-	{
-		Register<nodes::CSequence>("Sequence");
-		Register<nodes::CSelector>("Selector");
-
-		Register<nodes::CInverter>("Inverter");
-		Register<nodes::CForceSuccess>("ForceSuccess");
-		Register<nodes::CLoop>("Loop");
-		Register<nodes::CCooldown>("Cooldown");
-		Register<nodes::CCheckBlackboard>("CheckBlackboard");
-		Register<nodes::CSubTree>("SubTree");
-
-		Register<nodes::CWait>("Wait");
-		Register<nodes::CSetBlackboard>("SetBlackboard");
-		Register<nodes::CClearBlackboard>("ClearBlackboard");
-		Register<nodes::CMoveTo>("MoveTo");
-		Register<nodes::CWander>("Wander");
-		Register<nodes::CPatrol>("Patrol");
-		Register<nodes::CStopMovement>("StopMovement");
-		Register<nodes::CFindNearest>("FindNearest");
-	}
-}
-
 namespace engine::ai::nodes
 {
 	//////////////////////////////// Composites ////////////////////////////////
@@ -168,6 +143,29 @@ namespace engine::ai::nodes
 	EBtStatus CSubTree::OnTick(SAiContext& _ctx)
 	{
 		return Child ? Child->Tick(_ctx) : EBtStatus::Failure;
+	}
+
+	//////////////////////////////////////////////////////////
+	void CCheckDistance::Load(const nlohmann::json& _json)
+	{
+		m_Key = _json.value("Key", TARGET);
+		m_Distance = _json.value("Distance", 128.f);
+		m_LessThan = _json.value("LessThan", true);
+	}
+
+	EBtStatus CCheckDistance::OnTick(SAiContext& _ctx)
+	{
+		const std::optional<sf::Vector2f> target = _ctx.Ai.ResolveLocation(_ctx.Blackboard, m_Key);
+		if (!target)
+		{
+			return EBtStatus::Failure;
+		}
+
+		const sf::Vector2f self_pos = _ctx.Ai.GetEntityCenter(_ctx.Self);
+		const float dist = std::abs((self_pos - *target).x + (self_pos - *target).y);
+		const bool condition = m_LessThan ? dist < m_Distance : dist > m_Distance;
+
+		return condition ? TickChild(_ctx) : EBtStatus::Failure;
 	}
 
 	//////////////////////////////// Tasks ////////////////////////////////

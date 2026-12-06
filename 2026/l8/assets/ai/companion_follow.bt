@@ -12,6 +12,12 @@
           "Key": "Leader"
         },
         {
+          "Type": "CheckDistance",
+          "Key": "Leader",
+          "Distance": 128.0,
+          "LessThan": false
+        },
+        {
           "Type": "MoveTo",
           "Key": "Leader",
           "AcceptanceRadius": 48.0

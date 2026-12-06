@@ -124,6 +124,24 @@ namespace engine::ai::nodes
 			std::string m_Tree;
 	};
 
+	//////////////////////////////////////////////////////////
+	class CCheckDistance : public CBtDecorator
+	{
+		public:
+
+			void Load(const nlohmann::json& _json) override;
+
+		protected:
+			
+			[[nodiscard]] EBtStatus OnTick(SAiContext& _ctx) override;
+
+		private:
+
+			std::string m_Key = TARGET;
+			float m_Distance = 128.f;
+			bool m_LessThan = true;
+	};
+
 	//////////////////////////////// Tasks ////////////////////////////////
 	//////////////////////////////////////////////////////////
 	class CWait : public IBtNode
