@@ -10,23 +10,6 @@
 
 namespace engine::ai
 {
-	namespace
-	{
-		constexpr float SQRT2 = 1.41421356f;
-
-		struct SOpenNode
-		{
-			float F = 0.f;
-			sf::Vector2i Tile;
-
-			bool operator>(const SOpenNode& _other) const { return F > _other.F; }
-		};
-
-		constexpr std::array<sf::Vector2i, 8> DIRECTIONS{ {
-			{ 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 },
-			{ 1, 1 }, { 1, -1 }, { -1, 1 }, { -1, -1 } } };
-	}
-
 	void CPathfinder::SetConfig(SNavigationConfig _config)
 	{
 		m_Config = std::move(_config);
@@ -48,12 +31,16 @@ namespace engine::ai
 			return BLOCKED;
 		}
 
-		for (const std::string& layer : _agent.BlockingLayers)
+		if (_agent.Layer.empty())
 		{
-			if (_level.FindCollisionRect(layer, _tile))
-			{
-				return BLOCKED;
-			}
+			LOG_WARN("NavAgent has no layer specified, treating all tiles as blocked");
+			return BLOCKED;
+		}
+
+		// Same rule as physics: only the agent's own layer can block it
+		if (_level.FindCollisionRect(_agent.Layer, _tile))
+		{
+			return BLOCKED;
 		}
 
 		const engine::level::SNavAreaRectData* rect = _agent.Layer.empty() ? nullptr : _level.FindNavAreaRect(_agent.Layer, _tile);

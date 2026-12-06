@@ -19,8 +19,6 @@ namespace engine::ecs::components
 		float Speed = 96.f; // [px/s]
 		float AcceptanceRadius = 8.f;
 		float RepathInterval = 0.5f;
-		std::string Layer;
-		std::vector<std::string> BlockingLayers;
 		engine::ai::SNavAreaCosts AreaCosts;
 
 		///////////////////////////////////////////////////////////////////////////////////////
@@ -30,5 +28,5 @@ namespace engine::ecs::components
 		std::optional<sf::Vector2f> Goal;
 		float RepathTimer = 0.f;
 	};
-	NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(SCoAiMovement, Speed, AcceptanceRadius, RepathInterval, Layer, BlockingLayers, AreaCosts)
+	NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(SCoAiMovement, Speed, AcceptanceRadius, RepathInterval, AreaCosts)
 }

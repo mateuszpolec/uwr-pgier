@@ -14,29 +14,11 @@
 #include "engine/ecs/components/Component_Collider.hpp"
 #include "engine/ecs/components/Component_RigidBody.hpp"
 #include "engine/ecs/components/Component_Transform.hpp"
+#include "engine/ecs/components/Component_Layer.hpp"
 #include "engine/ai/Blackboard.hpp"
 
 namespace engine::ecs::systems
 {
-	namespace
-	{
-		[[nodiscard]] engine::ecs::CEntityManager& GetEntities()
-		{
-			return engine::game::CGame::Get().GetEntityManager();
-		}
-
-		[[nodiscard]] sf::Vector2f TileCenter(const engine::level::CLevelManager& _level, sf::Vector2i _tile)
-		{
-			const sf::FloatRect rect = _level.TilesToWorld({ _tile, { 1, 1 } });
-			return rect.position + rect.size * 0.5f;
-		}
-
-		[[nodiscard]] engine::ai::SNavAgent MakeNavAgent(const engine::ecs::components::SCoAiMovement& _movement)
-		{
-			return { _movement.Layer, _movement.BlockingLayers, &_movement.AreaCosts };
-		}
-	}
-
 	CAiSystem::CAiSystem()
 	{
 		m_BehaviorTrees.RegisterBuiltInNodes();
@@ -70,6 +52,37 @@ namespace engine::ecs::systems
 		UpdateSight(_components, _dt);
 		UpdateBehavior(_components, _dt);
 		UpdateMovement(_components, _dt);
+	}
+
+	//////////////////////////////// Utility ////////////////////////////////
+	[[nodiscard]] engine::ecs::CEntityManager& CAiSystem::GetEntities() const
+	{
+		return engine::game::CGame::Get().GetEntityManager();
+	}
+
+	[[nodiscard]] sf::Vector2f CAiSystem::TileCenter(const engine::level::CLevelManager& _level, sf::Vector2i _tile) const
+	{
+		const sf::FloatRect rect = _level.TilesToWorld({ _tile, { 1, 1 } });
+		return rect.position + rect.size * 0.5f;
+	}
+
+	[[nodiscard]] engine::ai::SNavAgent CAiSystem::MakeNavAgent(engine::ecs::entity_id_t _entity) const
+	{
+		const engine::ecs::components::SCoAiMovement* movement = GetEntities().FindComponent<engine::ecs::components::SCoAiMovement>(_entity);
+		if (!movement)
+		{
+			ASSERT(false, "Entity does not have SCoAiMovement component");
+			return {};
+		}
+
+		const engine::ecs::components::SCoLayer* layer = GetEntities().FindComponent<engine::ecs::components::SCoLayer>(_entity);
+		if (!layer)
+		{
+			ASSERT(false, "Entity does not have SCoLayer component");
+			return {};
+		}
+
+		return { layer->Name, &movement->AreaCosts };
 	}
 
 	//////////////////////////////// Perception ////////////////////////////////
@@ -261,7 +274,7 @@ namespace engine::ecs::systems
 		if (goal_moved || path_finished || movement->RepathTimer <= 0.f)
 		{
 			movement->RepathTimer = movement->RepathInterval;
-			if (!Repath(*movement, position, _goal))
+			if (!Repath(_entity, position, _goal))
 			{
 				StopMovement(_entity);
 				return engine::ai::EBtStatus::Failure;
@@ -281,16 +294,7 @@ namespace engine::ecs::systems
 		}
 	}
 
-	void CAiSystem::SetBlockingLayers(engine::ecs::entity_id_t _entity, std::vector<std::string> _layers)
-	{
-		if (engine::ecs::components::SCoAiMovement* movement = GetEntities().FindComponent<engine::ecs::components::SCoAiMovement>(_entity))
-		{
-			movement->BlockingLayers = std::move(_layers);
-			movement->RepathTimer = 0.f;
-		}
-	}
-
-	bool CAiSystem::Repath(engine::ecs::components::SCoAiMovement& _movement, sf::Vector2f _from, sf::Vector2f _goal) const
+	bool CAiSystem::Repath(engine::ecs::entity_id_t _entity, sf::Vector2f _from, sf::Vector2f _goal) const
 	{
 		const engine::level::CLevelManager& level = engine::game::CGame::Get().GetLevelManager();
 		if (!level.HasLevel())
@@ -301,7 +305,7 @@ namespace engine::ecs::systems
 		engine::ai::SPathQuery query;
 		query.Start = level.WorldToTile(_from);
 		query.Goal = level.WorldToTile(_goal);
-		query.Agent = MakeNavAgent(_movement);
+		query.Agent = MakeNavAgent(_entity);
 
 		const std::optional<engine::ai::SPathResult> result = m_Pathfinder.FindPath(level, query);
 		if (!result)
@@ -309,30 +313,38 @@ namespace engine::ecs::systems
 			return false;
 		}
 
-		_movement.Path.clear();
+		engine::ecs::components::SCoAiMovement* _movement = GetEntities().FindComponent<engine::ecs::components::SCoAiMovement>(_entity);
+
+		if(!_movement)
+		{
+			ASSERT(false, "Entity does not have SCoAiMovement component");
+			return false;
+		}
+
+		_movement->Path.clear();
 		for (size_t i = 1; i < result->Tiles.size(); ++i)
 		{
-			_movement.Path.push_back(TileCenter(level, result->Tiles[i]));
+			_movement->Path.push_back(TileCenter(level, result->Tiles[i]));
 		}
 
 		if (result->Complete)
 		{
-			if (_movement.Path.empty())
+			if (_movement->Path.empty())
 			{
-				_movement.Path.push_back(_goal);
+				_movement->Path.push_back(_goal);
 			}
 			else
 			{
-				_movement.Path.back() = _goal;
+				_movement->Path.back() = _goal;
 			}
 		}
-		else if (_movement.Path.empty())
+		else if (_movement->Path.empty())
 		{
 			return false;
 		}
 
-		_movement.PathIndex = 0;
-		_movement.Goal = _goal;
+		_movement->PathIndex = 0;
+		_movement->Goal = _goal;
 		return true;
 	}
 
@@ -382,7 +394,7 @@ namespace engine::ecs::systems
 		}
 
 		const engine::level::CLevelManager& level = engine::game::CGame::Get().GetLevelManager();
-		const engine::ai::SNavAgent agent = MakeNavAgent(*movement);
+		const engine::ai::SNavAgent agent = MakeNavAgent(_entity);
 
 		for (int attempt = 0; attempt < MAX_ATTEMPTS; ++attempt)
 		{

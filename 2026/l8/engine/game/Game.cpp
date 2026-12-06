@@ -36,6 +36,7 @@
 #include "engine/ecs/components/Component_Perception.hpp"
 #include "engine/ecs/components/Component_Relation.hpp"
 #include "engine/ecs/components/Component_Tags.hpp"
+#include "engine/ecs/components/Component_Layer.hpp"
 
 namespace engine::game
 {
@@ -356,6 +357,7 @@ namespace engine::game
     m_PrefabManager->RegisterComponent<engine::ecs::components::SCoAiMovement>();
     m_PrefabManager->RegisterComponent<engine::ecs::components::SCoRelation>();
     m_PrefabManager->RegisterComponent<engine::ecs::components::SCoPerception>();
+		m_PrefabManager->RegisterComponent<engine::ecs::components::SCoLayer>();
 		m_PrefabManager->LoadDirectory(engine::filesystem::Assets() / "prefabs");
   }
 

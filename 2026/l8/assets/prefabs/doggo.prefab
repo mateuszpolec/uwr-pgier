@@ -2,7 +2,8 @@
     "Components": 
     {
         "Transform": {},
-        "Renderable": { "Layer": "Objects" },
+        "Layer": { "Name": "Objects" },
+        "Renderable": {},
         "Direction": { "Direction": "Down" },
         "Animatable": 
         {
@@ -25,18 +26,12 @@
                 "Type": "AABB", 
                 "Size": [32, 32]
             },
-            "Offset": [0, 0],
-            "Layer": "Objects"
+            "Offset": [0, 0]
         },
         "Tags": { "Values": [ "Companion" ] },
         "Relation": { "Player": "Friendly" },
         "AiAgent": { "BehaviorTree": "companion_follow" },
-        "AiMovement": 
-        { 
-            "Speed": 140.0, 
-            "Layer": "Objects",
-            "BlockingLayers": [ "Objects" ]
-        },
+        "AiMovement": { "Speed": 140.0 },
         "Perception": { "SightRadius": 200.0, "SightAngle": 360.0 }
     }
 }

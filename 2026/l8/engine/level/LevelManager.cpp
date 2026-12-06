@@ -10,6 +10,7 @@
 #include "engine/game/Game.hpp"
 #include "engine/ecs/components/Component_Renderable.hpp"
 #include "engine/ecs/components/Component_SpawnedBy.hpp"
+#include "engine/ecs/components/Component_Layer.hpp"
 
 namespace engine::level
 {
@@ -921,12 +922,12 @@ namespace engine::level
 
 	void CLevelManager::ResetEntityLayers()
 	{
-		engine::game::CGame::Get().GetEntityManager().ForEach<engine::ecs::components::SCoRenderable>(
-			[](engine::ecs::entity_id_t, engine::ecs::components::SCoRenderable& _renderable)
+		engine::game::CGame::Get().GetEntityManager().ForEach<engine::ecs::components::SCoLayer>(
+			[](engine::ecs::entity_id_t, engine::ecs::components::SCoLayer& _layer)
 			{
-				if (!_renderable.Layer.empty())
+				if (!_layer.Name.empty())
 				{
-					_renderable.LayerIndex = -1;
+					_layer.Index = -1;
 				}
 			});
 	}

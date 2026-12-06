@@ -16,7 +16,6 @@ namespace engine::ecs::components
 		///////////////////////////////////////////////////////////////////////////////////////
 		engine::physics::collision_shape_t Shape;
 		sf::Vector2f Offset{ 0.f, 0.f };
-		std::string Layer; // Level layer name, empty = all layers
 	};
 
 	void from_json(const nlohmann::json& _j, SCoCollider& _component);

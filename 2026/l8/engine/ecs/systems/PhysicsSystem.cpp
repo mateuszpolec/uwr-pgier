@@ -75,7 +75,7 @@ namespace engine::ecs::systems
 
 		_components.ForEach<engine::ecs::components::SCoCollider, engine::ecs::components::SCoTransform>([this, &_components](entity_id_t _id, engine::ecs::components::SCoCollider& _collider, engine::ecs::components::SCoTransform& _transform)
 		{
-				m_Bodies.push_back(MakeBody(_collider, _transform, _components.FindComponent<engine::ecs::components::SCoRigidBody>(_id)));
+				m_Bodies.push_back(MakeBody(_collider, _transform, _components.FindComponent<engine::ecs::components::SCoRigidBody>(_id), _components.FindComponent<engine::ecs::components::SCoLayer>(_id)));
 		});
 	}
 
@@ -100,14 +100,14 @@ namespace engine::ecs::systems
 		}
 	}
 
-	engine::physics::SBody CPhysicsSystem::MakeBody(const engine::ecs::components::SCoCollider& _collider, engine::ecs::components::SCoTransform& _transform, engine::ecs::components::SCoRigidBody* _rigid_body)
+	engine::physics::SBody CPhysicsSystem::MakeBody(const engine::ecs::components::SCoCollider& _collider, engine::ecs::components::SCoTransform& _transform, engine::ecs::components::SCoRigidBody* _rigid_body, engine::ecs::components::SCoLayer* _layer)
 	{
 		const sf::Vector2f scale{ std::abs(_transform.Scale.x), std::abs(_transform.Scale.y) };
 
 		engine::physics::SBody body;
 		body.Shape = std::visit([&scale](const auto& _shape) -> engine::physics::collision_shape_t { return _shape.Scaled(scale); }, _collider.Shape);
 		body.Position = _transform.Position + _collider.Offset.componentWiseMul(scale);
-		body.Layer = _collider.Layer;
+		body.Layer = _layer->Name;
 		body.Transform = &_transform;
 
 		if (_rigid_body)
@@ -257,10 +257,10 @@ namespace engine::ecs::systems
 
 	void CPhysicsSystem::TraceEntities(const engine::physics::STraceParams& _params, engine::physics::STraceHit& _hit)
 	{
-		engine::game::CGame::Get().GetEntityManager().ForEach<engine::ecs::components::SCoCollider, engine::ecs::components::SCoTransform>(
-			[&_params, &_hit](entity_id_t _id, engine::ecs::components::SCoCollider& _collider, engine::ecs::components::SCoTransform& _transform)
+		engine::game::CGame::Get().GetEntityManager().ForEach<engine::ecs::components::SCoCollider, engine::ecs::components::SCoTransform, engine::ecs::components::SCoLayer>(
+			[&_params, &_hit](entity_id_t _id, engine::ecs::components::SCoCollider& _collider, engine::ecs::components::SCoTransform& _transform, engine::ecs::components::SCoLayer& _layer)
 			{
-				if (_id != _params.IgnoredEntity && _params.IncludesLayer(_collider.Layer) && TraceRect(_params, MakeBody(_collider, _transform, nullptr).GetBounds(), _hit))
+				if (_id != _params.IgnoredEntity && _params.IncludesLayer(_layer.Name) && TraceRect(_params, MakeBody(_collider, _transform, nullptr, &_layer).GetBounds(), _hit))
 				{
 					_hit.Type = engine::physics::ETraceHitType::Entity;
 					_hit.Entity = _id;
@@ -342,10 +342,10 @@ namespace engine::ecs::systems
 		shape.setOutlineColor(sf::Color::Green);
 		shape.setOutlineThickness(-1.f);
 
-		engine::game::CGame::Get().GetEntityManager().ForEach<engine::ecs::components::SCoCollider, engine::ecs::components::SCoTransform>(
-			[&shape, &_target](entity_id_t, engine::ecs::components::SCoCollider& _collider, engine::ecs::components::SCoTransform& _transform)
+		engine::game::CGame::Get().GetEntityManager().ForEach<engine::ecs::components::SCoCollider, engine::ecs::components::SCoTransform, engine::ecs::components::SCoLayer>(
+			[&shape, &_target](entity_id_t, engine::ecs::components::SCoCollider& _collider, engine::ecs::components::SCoTransform& _transform, engine::ecs::components::SCoLayer& _layer)
 			{
-				const sf::FloatRect bounds = MakeBody(_collider, _transform, nullptr).GetBounds();
+				const sf::FloatRect bounds = MakeBody(_collider, _transform, nullptr, &_layer).GetBounds();
 				shape.setPosition(bounds.position);
 				shape.setSize(bounds.size);
 				_target.draw(shape);

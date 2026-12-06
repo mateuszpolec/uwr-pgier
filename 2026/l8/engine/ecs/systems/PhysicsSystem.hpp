@@ -8,6 +8,7 @@
 
 #include "engine/ecs/SystemManager.hpp"
 #include "engine/ecs/components/Component_Collider.hpp"
+#include "engine/ecs/components/Component_Layer.hpp"
 #include "engine/physics/CollisionSolver.hpp"
 #include "engine/physics/Trace.hpp"
 
@@ -41,7 +42,7 @@ namespace engine::ecs::systems
 		void CollectLevelBodies();
 		void SolveBodies();
 
-		[[nodiscard]] static engine::physics::SBody MakeBody(const components::SCoCollider& _collider, components::SCoTransform& _transform, components::SCoRigidBody* _rigid_body);
+		[[nodiscard]] static engine::physics::SBody MakeBody(const components::SCoCollider& _collider, components::SCoTransform& _transform, components::SCoRigidBody* _rigid_body, components::SCoLayer* _layer);
 		static void Resolve(engine::physics::SBody& _a, engine::physics::SBody& _b, const engine::physics::SManifold& _manifold);
 
 		// Narrow phase

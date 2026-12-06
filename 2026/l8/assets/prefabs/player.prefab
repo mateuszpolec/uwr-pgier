@@ -2,7 +2,8 @@
     "Components": 
     {
         "Transform": {},
-        "Renderable": { "Layer": "Objects" },
+        "Layer": { "Name": "Objects" },
+        "Renderable": {},
         "Direction": { "Direction": "Down" },
         "Animatable": 
         {

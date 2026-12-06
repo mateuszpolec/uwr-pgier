@@ -17,11 +17,7 @@ namespace engine::ecs::components
 		static constexpr std::string_view JSON_NAME = "Renderable";
 ///////////////////////////////////////////////////////////////////////////////////////
 		std::variant<std::unique_ptr<sf::Sprite>, std::unique_ptr<sf::Shape>> Renderable;
-
 		engine::assets::TAssetHandle<sf::Texture> TextureHandle;
-
-		std::string Layer;
-		int LayerIndex = -1;
 
 ///////////////////////////////////////////////////////////////////////////////////////
 		template<typename T, typename... Args>
@@ -64,8 +60,6 @@ namespace engine::ecs::components
 					return _ptr ? _ptr->getLocalBounds() : sf::FloatRect{};
 				}, Renderable);
 		}
-
-		void FindLayer();
 	};
 
 	void from_json(const nlohmann::json& _j, SCoRenderable& _component);

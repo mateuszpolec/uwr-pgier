@@ -40,7 +40,6 @@ namespace engine::ecs::systems
 
 		[[nodiscard]] engine::ai::EBtStatus MoveTowards(engine::ecs::entity_id_t _entity, sf::Vector2f _goal, std::optional<float> _acceptance_radius);
 		void StopMovement(engine::ecs::entity_id_t _entity);
-		void SetBlockingLayers(engine::ecs::entity_id_t _entity, std::vector<std::string> _layers);
 		[[nodiscard]] std::optional<sf::Vector2f> FindRandomNavigablePoint(engine::ecs::entity_id_t _entity, sf::Vector2f _origin, float _radius);
 
 		[[nodiscard]] std::optional<sf::Vector2f> ResolveLocation(const engine::ai::CBlackboard& _blackboard, const std::string& _key) const;
@@ -58,6 +57,10 @@ namespace engine::ecs::systems
 
 	private:
 
+		engine::ecs::CEntityManager& GetEntities() const;
+		[[nodiscard]] sf::Vector2f TileCenter(const engine::level::CLevelManager& _level, sf::Vector2i _tile) const;
+		engine::ai::SNavAgent MakeNavAgent(engine::ecs::entity_id_t _entity) const;
+
 		struct SPerceivable
 		{
 			engine::ecs::entity_id_t Id;
@@ -72,7 +75,7 @@ namespace engine::ecs::systems
 
 		void InitializeAgent(entity_id_t _entity, engine::ecs::components::SCoAiAgent& _agent);
 		[[nodiscard]] bool CanSee(const engine::ecs::components::SCoPerception& _perception, std::optional<engine::ecs::components::EDirection> _facing, sf::Vector2f _from, sf::Vector2f _to) const;
-		[[nodiscard]] bool Repath(engine::ecs::components::SCoAiMovement& _movement, sf::Vector2f _from, sf::Vector2f _goal) const;
+		[[nodiscard]] bool Repath(engine::ecs::entity_id_t _entity, sf::Vector2f _from, sf::Vector2f _goal) const;
 
 	private:
 

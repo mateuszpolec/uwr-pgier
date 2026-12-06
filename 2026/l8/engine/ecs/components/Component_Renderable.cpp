@@ -14,9 +14,6 @@ namespace engine::ecs::components
 {
 	void from_json(const nlohmann::json& _j, SCoRenderable& _component)
 	{
-		ASSERT(_j.contains("Layer"), "Renderable component must define a Layer!");
-		_component.Layer = _j.value("Layer", _component.Layer);
-
 		if (_j.contains("Texture"))
 		{
 			const std::string texture_path = _j["Texture"].get<std::string>();
@@ -42,33 +39,6 @@ namespace engine::ecs::components
 		else
 		{
 			ASSERT(false, "Unknown shape type: " + shape);
-		}
-	}
-
-	void SCoRenderable::FindLayer()
-	{
-		if (Layer.empty())
-		{
-			ASSERT(false, "Renderable component must define a Layer!");
-			return;
-		}
-
-		if (LayerIndex != -1)
-		{
-			return;
-		}
-
-		const engine::level::CLevelManager& level_manager = engine::game::CGame::Get().GetLevelManager();
-		if (!level_manager.HasLevel())
-		{
-			return;
-		}
-
-		LayerIndex = level_manager.GetInfo().FindLayerIndex(Layer);
-		if (LayerIndex == -1)
-		{
-			ASSERT(false, "Renderable component has an invalid Layer: " + Layer);
-			LayerIndex = 0;
 		}
 	}
 }

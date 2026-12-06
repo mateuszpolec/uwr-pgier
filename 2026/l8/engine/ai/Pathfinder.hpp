@@ -33,7 +33,6 @@ namespace engine::ai
 	struct SNavAgent
 	{
 		std::string_view Layer;
-		std::span<const std::string> BlockingLayers;
 		const SNavAreaCosts* CostOverrides = nullptr;
 	};
 
@@ -79,6 +78,21 @@ namespace engine::ai
 		[[nodiscard]] float Heuristic(sf::Vector2i _a, sf::Vector2i _b) const;
 
 	private:
+
+		static constexpr float SQRT2 = 1.41421356f;
+
+		struct SOpenNode
+		{
+			float F = 0.f;
+			sf::Vector2i Tile;
+
+			bool operator>(const SOpenNode& _other) const { return F > _other.F; }
+		};
+
+		static constexpr std::array<sf::Vector2i, 8> DIRECTIONS{ {
+			{ 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 },
+			{ 1, 1 }, { 1, -1 }, { -1, 1 }, { -1, -1 } }
+		};
 
 		static constexpr float MIN_COST = 0.05f;
 
