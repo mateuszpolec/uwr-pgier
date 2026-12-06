@@ -23,6 +23,7 @@ namespace engine::ecs::systems
 	{
 		m_BehaviorTrees.RegisterBuiltInNodes();
 		m_BehaviorTrees.LoadDirectory(engine::ai::CBtFactory::GetDirectory());
+		m_ModuleFactory.RegisterBuiltInModules();
 		LoadNavigationConfig(GetNavigationConfigFilePath());
 	}
 
@@ -52,6 +53,7 @@ namespace engine::ecs::systems
 		UpdateSight(_components, _dt);
 		UpdateBehavior(_components, _dt);
 		UpdateMovement(_components, _dt);
+		UpdateModules(_components, _dt);
 	}
 
 	//////////////////////////////// Utility ////////////////////////////////
@@ -134,13 +136,13 @@ namespace engine::ecs::systems
 
 				if (best)
 				{
-					_agent.Memory.Set(engine::ai::TARGET, best->Id);
-					_agent.Memory.Set(engine::ai::TARGET_LOCATION, best->Position);
+					_agent.Blackboard.Set(engine::ai::TARGET, best->Id);
+					_agent.Blackboard.Set(engine::ai::TARGET_LOCATION, best->Position);
 					_perception.TimeSinceTargetSeen = 0.f;
 				}
 				else if (_perception.TimeSinceTargetSeen > _perception.ForgetTime)
 				{
-					_agent.Memory.Clear(engine::ai::TARGET); // TargetLocation stays as "last known position"
+					_agent.Blackboard.Clear(engine::ai::TARGET); // TargetLocation stays as "last known position"
 				}
 			});
 	}
@@ -220,7 +222,7 @@ namespace engine::ecs::systems
 	{
 		if (engine::ecs::components::SCoAiAgent* agent = GetEntities().FindComponent<engine::ecs::components::SCoAiAgent>(_npc))
 		{
-			agent->Memory.Set(engine::ai::INTERACTOR, _instigator);
+			agent->Blackboard.Set(engine::ai::INTERACTOR, _instigator);
 		}
 	}
 
@@ -240,7 +242,7 @@ namespace engine::ecs::systems
 					return;
 				}
 
-				engine::ai::SAiContext context{ _entities, *this, _id, _agent.Memory, _dt, m_Time };
+				engine::ai::SAiContext context{ _entities, *this, _id, _agent.Blackboard, _dt, m_Time };
 				(void)_agent.Root->Tick(context);
 			});
 	}
@@ -248,8 +250,13 @@ namespace engine::ecs::systems
 	void CAiSystem::InitializeAgent(engine::ecs::entity_id_t _entity, engine::ecs::components::SCoAiAgent& _agent)
 	{
 		_agent.Initialized = true;
-		_agent.Memory.LoadDefaults(_agent.Blackboard);
-		_agent.Memory.Set(engine::ai::HOME_LOCATION, GetEntityCenter(_entity));
+		_agent.Blackboard.LoadDefaults(_agent.BlackboardConfig);
+		_agent.Blackboard.Set(engine::ai::HOME_LOCATION, GetEntityCenter(_entity));
+
+		_agent.Modules = m_ModuleFactory.Create(_agent.ModuleConfig);
+		engine::ai::SAiContext context{ GetEntities(), *this, _entity, _agent.Blackboard, 0.f, m_Time };
+		_agent.Modules->Initialize(context);
+
 		_agent.Root = m_BehaviorTrees.Instantiate(_agent.BehaviorTree);
 	}
 
@@ -409,6 +416,21 @@ namespace engine::ecs::systems
 		}
 
 		return std::nullopt;
+	}
+
+	//////////////////////////////// Modules ////////////////////////////////
+	void CAiSystem::UpdateModules(engine::ecs::CEntityManager& _entities, float _dt)
+	{
+		_entities.ForEach<engine::ecs::components::SCoAiAgent>([&](engine::ecs::entity_id_t _id, engine::ecs::components::SCoAiAgent& _agent)
+			{
+				if (!_agent.Modules)
+				{
+					return;
+				}
+
+				engine::ai::SAiContext context{ _entities, *this, _id, _agent.Blackboard, _dt, m_Time };
+				_agent.Modules->Frame(context);
+			});
 	}
 
 	//////////////////////////////// Helpers ////////////////////////////////

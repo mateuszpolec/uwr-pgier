@@ -72,6 +72,7 @@ namespace engine::ecs::systems
 		void UpdateSight(engine::ecs::CEntityManager& _entities, float _dt);
 		void UpdateBehavior(engine::ecs::CEntityManager& _entities, float _dt);
 		void UpdateMovement(engine::ecs::CEntityManager& _entities, float _dt);
+		void UpdateModules(engine::ecs::CEntityManager& _entities, float _dt);
 
 		void InitializeAgent(entity_id_t _entity, engine::ecs::components::SCoAiAgent& _agent);
 		[[nodiscard]] bool CanSee(const engine::ecs::components::SCoPerception& _perception, std::optional<engine::ecs::components::EDirection> _facing, sf::Vector2f _from, sf::Vector2f _to) const;
@@ -83,6 +84,7 @@ namespace engine::ecs::systems
 		static constexpr float WAYPOINT_TOLERANCE = 4.f;    // [px]
 
 		engine::ai::CBtFactory m_BehaviorTrees;
+		engine::ai::CAiModuleFactory m_ModuleFactory;
 		engine::ai::CPathfinder m_Pathfinder;
 
 		std::vector<SPerceivable> m_Perceivables;

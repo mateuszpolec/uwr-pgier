@@ -12,6 +12,7 @@
 #include "engine/editor/widgets/JobSystemWidget.hpp"
 #include "engine/editor/widgets/AssetsBrowserWidget.hpp"
 #include "engine/editor/widgets/AnimationsWidget.hpp"
+#include "engine/editor/widgets/AnimationDebugWidget.hpp"
 #include "engine/editor/widgets/SceneViewWidget.hpp"
 #include "engine/editor/widgets/LevelEditorWidget.hpp"
 #include "engine/editor/widgets/CameraWidget.hpp"
@@ -26,6 +27,7 @@ namespace engine::editor
 		m_Widgets.emplace_back(std::make_unique<CJobSystemWidget>());
 		m_Widgets.emplace_back(std::make_unique<CAssetsBrowserWidget>());
 		m_Widgets.emplace_back(std::make_unique<CAnimationsWidget>());
+		m_Widgets.emplace_back(std::make_unique<CAnimationDebugWidget>());
 		m_Widgets.emplace_back(std::make_unique<CSceneViewWidget>());
 		m_Widgets.emplace_back(std::make_unique<CLevelEditorWidget>());
 		m_Widgets.emplace_back(std::make_unique<CCameraWidget>());

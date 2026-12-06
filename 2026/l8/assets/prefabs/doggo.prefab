@@ -30,8 +30,17 @@
         },
         "Tags": { "Values": [ "Companion" ] },
         "Relation": { "Player": "Friendly" },
-        "AiAgent": { "BehaviorTree": "companion_follow" },
-        "AiMovement": { "Speed": 140.0 },
+        "AiAgent": 
+        {
+            "BehaviorTree": "companion_follow",
+            "Modules": {
+                "Movement": {
+                    "IdleAnimation": "dog_idle_{dir}",
+                    "WalkAnimation": "dog_walk_{dir}"
+                }
+            }
+        },
+        "AiMovement": { "Speed": 90.0 },
         "Perception": { "SightRadius": 200.0, "SightAngle": 360.0 }
     }
 }
